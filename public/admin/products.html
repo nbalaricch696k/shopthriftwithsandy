@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Manage Products - Clothes Store</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-row">
+        <div class="brand">
+          <div class="brand-name">Admin Panel</div>
+        </div>
+        <nav class="nav">
+          <a href="/admin/dashboard">Dashboard</a>
+          <a href="/admin/orders">Orders</a>
+          <a href="/admin/accounts">Accounts</a>
+          <a href="/admin/settings">Settings</a>
+          <a href="/">Back to Store</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <h2>Manage Products</h2>
+      <button id="add-product" class="btn btn-primary">Add New Product</button>
+      <div class="card" style="margin: 1.5rem 0; padding: 1.5rem; background: #fafafa; border: 1px solid #ddd;">
+        <h3 style="margin-bottom: 1rem;">Category Manager</h3>
+        <form id="category-form" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+          <div style="flex: 1; min-width: 200px;">
+            <label for="categoryName">New Category</label>
+            <input id="categoryName" name="categoryName" placeholder="e.g. Shoes" style="width:100%; padding:0.75rem; margin-top:0.5rem; border:1px solid #ccc; border-radius:6px;" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="min-width: 180px;">Add Category</button>
+        </form>
+        <div id="category-list" style="margin-top:1rem; display:flex; flex-wrap:wrap; gap:0.75rem;"></div>
+      </div>
+      <div id="products-list"></div>
+    </main>
+
+    <div id="product-modal" class="modal hidden">
+      <div class="modal-content">
+        <button id="close-modal" class="modal-close">×</button>
+        <h3 id="modal-title">Add Product</h3>
+        <form id="product-form">
+          <input name="name" placeholder="Name" required />
+          <input name="price" type="number" step="0.01" placeholder="Price" required />
+          <select name="currency" required>
+            <option value="USD">USD</option>
+            <option value="GHS">GHS</option>
+          </select>
+          <select name="category" id="productCategory" required>
+            <option value="">Select category</option>
+          </select>
+          <input name="discount" type="number" min="0" max="100" placeholder="Discount %" />
+          <textarea name="description" placeholder="Description" required></textarea>
+
+          <div class="form-group">
+            <label for="productSection">Homepage Section</label>
+            <select name="section" id="productSection" style="width:100%;padding:0.75rem;border:1px solid #ccc;border-radius:8px;">
+              <option value="featured">Featured Products</option>
+              <option value="just-arrived">Just Arrived</option>
+              <option value="hot-sale">Hot Sale</option>
+              <option value="">None</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="productTags">Tags</label>
+            <input name="tags" id="productTags" placeholder="streetwear, summer, classic" />
+          </div>
+
+          <!-- Image Upload Section -->
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Product Image</label>
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+              <input type="file" id="imageFile" accept="image/*" style="flex: 1; min-width: 200px;" />
+              <button type="button" id="uploadImageBtn" class="btn btn-secondary" style="min-width: 120px;">Upload</button>
+            </div>
+            <input name="image" id="imageUrl" placeholder="Or enter Image URL" style="width: 100%; margin-top: 0.5rem;" />
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Product Video</label>
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+              <input type="file" id="videoFile" accept="video/*" style="flex: 1; min-width: 200px;" />
+              <button type="button" id="uploadVideoBtn" class="btn btn-secondary" style="min-width: 120px;">Upload Video</button>
+            </div>
+            <input name="videoUrl" id="videoUrl" placeholder="Or enter Video URL" style="width: 100%; margin-top: 0.5rem;" />
+          </div>
+
+          <input name="sizes" placeholder="Sizes (comma separated)" />
+          <input name="colors" placeholder="Colors (comma separated)" />
+          <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let products = [];
+      let categories = [];
+      let editingId = null;
+
+      async function loadCategories() {
+        const res = await fetch('/api/admin/categories');
+        if (!res.ok) return;
+        categories = await res.json();
+        renderCategoryOptions();
+        renderCategoryTags();
+      }
+
+      function renderCategoryOptions() {
+        const select = document.getElementById('productCategory');
+        if (!select) return;
+        select.innerHTML = '<option value="">Select category</option>';
+        categories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.toLowerCase().replace(/\s+/g, '-');
+          opt.textContent = cat;
+          select.appendChild(opt);
+        });
+      }
+
+      function renderCategoryTags() {
+        const container = document.getElementById('category-list');
+        if (!container) return;
+        container.innerHTML = '';
+        categories.forEach(cat => {
+          const chip = document.createElement('span');
+          chip.textContent = cat;
+          chip.style.padding = '0.5rem 0.75rem';
+          chip.style.background = '#fff';
+          chip.style.border = '1px solid #ccc';
+          chip.style.borderRadius = '999px';
+          chip.style.fontSize = '0.9rem';
+          chip.style.color = '#333';
+          container.appendChild(chip);
+        });
+      }
+
+      async function loadProducts() {
+        const res = await fetch('/api/admin/products');
+        products = await res.json();
+        renderProducts();
+      }
+
+      function renderProducts() {
+        const list = document.getElementById('products-list');
+        list.innerHTML = '';
+        products.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          const symbol = p.currency === 'GHS' ? '₵' : '$';
+          let priceHtml = `${symbol}${p.price.toFixed(2)}`;
+          if (p.discount && p.discount > 0) {
+            const discountedPrice = (p.price * (1 - p.discount / 100)).toFixed(2);
+            priceHtml = `<span style="text-decoration: line-through; color: #999;">${symbol}${p.price.toFixed(2)}</span> <strong style="color: #e91e8c;">${symbol}${discountedPrice} (-${p.discount}%)</strong>`;
+          }
+          const stockHtml = p.stockStatus ? `<div style="margin-top:0.5rem;font-size:0.9rem;color:#333;">Stock: ${p.stockStatus}${p.stockQuantity ? ` (${p.stockQuantity})` : ''}</div>` : '';
+          el.innerHTML = `
+            <img src="${p.image}" alt="${p.name}" />
+            <h3>${p.name}</h3>
+            <p>${p.description}</p>
+            <div class="meta">
+              <div class="price">
+                ${priceHtml}
+              </div>
+            </div>
+            <div style="font-size:0.9rem;color:#555;margin-top:0.75rem;">Category: ${p.category ? p.category.replace(/-/g, ' ') : 'Uncategorized'}</div>
+            ${stockHtml}
+            <div class="meta" style="margin-top:0.75rem; gap: 0.5rem; display: flex; flex-wrap: wrap;">
+              <button data-id="${p.id}" class="edit btn">Edit</button>
+              <button data-id="${p.id}" class="delete btn">Delete</button>
+            </div>
+          `;
+          list.appendChild(el);
+        });
+        document.querySelectorAll('.edit').forEach(b => b.addEventListener('click', e => editProduct(e.target.dataset.id)));
+        document.querySelectorAll('.delete').forEach(b => b.addEventListener('click', e => deleteProduct(e.target.dataset.id)));
+      }
+
+      function editProduct(id) {
+        const p = products.find(x => x.id === id);
+        if (!p) return;
+        editingId = id;
+        document.getElementById('modal-title').textContent = 'Edit Product';
+        document.querySelector('[name=name]').value = p.name;
+        document.querySelector('[name=price]').value = p.price;
+        document.querySelector('[name=currency]').value = p.currency || 'USD';
+        document.querySelector('[name=discount]').value = p.discount || 0;
+        document.querySelector('[name=description]').value = p.description;
+        document.querySelector('[name=image]').value = p.image;
+        document.querySelector('[name=videoUrl]').value = p.videoUrl || '';
+        document.querySelector('[name=sizes]').value = p.sizes ? p.sizes.join(', ') : '';
+        document.querySelector('[name=colors]').value = p.colors ? p.colors.join(', ') : '';
+        document.querySelector('[name=tags]').value = p.tags ? p.tags.join(', ') : '';
+        document.querySelector('[name=stockQuantity]').value = p.stockQuantity || 0;
+        document.querySelector('[name=stockStatus]').value = p.stockStatus || 'In stock';
+        document.getElementById('productSection').value = p.section || 'featured';
+        document.getElementById('productCategory').value = p.category ? p.category.toLowerCase().replace(/\s+/g, '-') : '';
+        
+        document.getElementById('product-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('add-product').addEventListener('click', () => {
+        editingId = null;
+        document.getElementById('modal-title').textContent = 'Add Product';
+        document.getElementById('product-form').reset();
+        
+        document.getElementById('product-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('close-modal').addEventListener('click', () => {
+        document.getElementById('product-modal').classList.add('hidden');
+      });
+
+      document.getElementById('product-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const data = {
+          name: form.get('name'),
+          price: parseFloat(form.get('price')),
+          currency: form.get('currency'),
+          category: form.get('category'),
+          section: form.get('section'),
+          tags: form.get('tags').split(',').map(s => s.trim()).filter(s => s),
+          discount: parseInt(form.get('discount')) || 0,
+          description: form.get('description'),
+          image: form.get('image'),
+          videoUrl: form.get('videoUrl'),
+          sizes: form.get('sizes').split(',').map(s => s.trim()).filter(s => s),
+          colors: form.get('colors').split(',').map(c => c.trim()).filter(c => c)
+        };
+        
+        if (!data.category) {
+          alert('Please select a category for this product.');
+          return;
+        }
+        
+        if (!data.image || !data.image.trim()) {
+          alert('Please upload an image or provide an image URL.');
+          return;
+        }
+        let res;
+        if (editingId) {
+          res = await fetch(`/api/admin/products/${editingId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        } else {
+          res = await fetch('/api/admin/products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        }
+        if (res.ok) {
+          document.getElementById('product-modal').classList.add('hidden');
+          loadProducts();
+        }
+      });
+
+      async function deleteProduct(id) {
+        if (!confirm('Delete this product?')) return;
+        const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+        if (res.ok) loadProducts();
+      }
+
+      document.getElementById('category-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('categoryName').value.trim();
+        if (!name) return;
+
+        const res = await fetch('/api/admin/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: name })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Unable to add category');
+          return;
+        }
+
+        categories = data.categories;
+        renderCategoryOptions();
+        renderCategoryTags();
+        document.getElementById('categoryName').value = '';
+        alert('Category added successfully');
+      });
+
+      // Image upload functionality
+      document.getElementById('uploadImageBtn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('imageFile');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+          alert('Please select an image file first');
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('productImage', file);
+
+        const btn = document.getElementById('uploadImageBtn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Uploading...';
+        btn.disabled = true;
+
+        try {
+          const response = await fetch('/api/admin/upload-product-image', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Upload failed');
+          }
+
+          // Set the image URL and show preview
+          document.getElementById('imageUrl').value = data.imageUrl;
+          document.getElementById('previewImg').src = data.imageUrl;
+          document.getElementById('imagePreview').style.display = 'block';
+          
+          alert('Image uploaded successfully!');
+        } catch (error) {
+          alert('Upload failed: ' + error.message);
+        } finally {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('uploadVideoBtn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('videoFile');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+          alert('Please select a video file first');
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('productVideo', file);
+
+        const btn = document.getElementById('uploadVideoBtn');
+        const originalText = btn.textContent;
+        btn.textContent = 'Uploading...';
+        btn.disabled = true;
+
+        try {
+          const response = await fetch('/api/admin/upload-product-video', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Upload failed');
+          }
+
+          document.getElementById('videoUrl').value = data.videoUrl;
+          const previewVideo = document.getElementById('previewVideo');
+          previewVideo.src = data.videoUrl;
+          document.getElementById('videoPreview').style.display = 'block';
+          alert('Video uploaded successfully!');
+        } catch (error) {
+          alert('Upload failed: ' + error.message);
+        } finally {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      });
+
+      // Image URL input change handler for preview
+      document.getElementById('imageUrl').addEventListener('input', (e) => {
+        const url = e.target.value.trim();
+        const preview = document.getElementById('imagePreview');
+        const img = document.getElementById('previewImg');
+        
+        if (url) {
+          img.src = url;
+          preview.style.display = 'block';
+        } else {
+          preview.style.display = 'none';
+        }
+      });
+
+      document.getElementById('videoUrl').addEventListener('input', (e) => {
+        const url = e.target.value.trim();
+        const previewVideo = document.getElementById('previewVideo');
+        const preview = document.getElementById('videoPreview');
+        
+        if (url) {
+          previewVideo.src = url;
+          preview.style.display = 'block';
+        } else {
+          previewVideo.src = '';
+          preview.style.display = 'none';
+        }
+      });
+
+      loadCategories();
+      loadProducts();
+    </script>
+  </body>
+</html>

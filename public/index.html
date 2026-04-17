@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sandy's Thrifts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header sticky-header">
+      <div class="mobile-header">
+        <!-- Hamburger Menu -->
+        <button id="hamburger-menu" class="hamburger-btn">
+          <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- Centered Logo -->
+        <div class="header-logo">
+          <h1 class="brand-name-mobile">SANDYS THRIFTS</h1>
+        </div>
+        
+        <!-- User Icons -->
+        <div class="header-icons">
+          <button id="user-btn" class="icon-btn">
+            <i class="fas fa-user"></i>
+          </button>
+          <button id="wishlist-btn" class="icon-btn">
+            <i class="fas fa-heart"></i>
+          </button>
+          <button id="cart-btn-mobile" class="icon-btn cart-icon">
+            <i class="fas fa-shopping-bag"></i>
+            <span id="cart-badge" class="cart-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Side Navigation Drawer -->
+      <div id="side-drawer" class="side-drawer">
+        <div class="drawer-search">
+          <input id="searchInput" type="search" placeholder="Search products..." />
+          <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i></button>
+        </div>
+        
+        <nav class="drawer-nav" id="sidebarNav">
+          <!-- Navigation links are rendered dynamically from store settings -->
+        </nav>
+        
+        <div class="drawer-footer">
+          <div class="social-icons">
+            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div id="store-status" style="text-align:center;padding:6px;background:#ffe6f2;color:#c7175f;font-weight:600;">Loading store status...</div>
+
+    <main>
+      <section class="hero">
+        <video id="heroVideo" class="hero-bg-video" autoplay muted loop playsinline></video>
+        <div class="hero-video"></div>
+        <div class="hero-overlay"></div>
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <h1>THE SNYTRFS LIFESTYLE</h1>
+            <p class="hero-subtitle">REDEFINING COMFORT WITH A TOUCH OF CLASS</p>
+            <a href="/#products" class="btn btn-primary hero-btn">LET'S SHOP</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="videos" class="container video-section">
+        <h2 class="section-title">Featured Videos</h2>
+        <div class="video-grid">
+          <div class="video-item">
+            <video controls poster="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&q=80">
+              <source src="" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-info">
+              <h4>Style Showcase</h4>
+              <p>Discover our latest fashion trends</p>
+            </div>
+          </div>
+          <div class="video-item">
+            <video controls poster="https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&q=80">
+              <source src="" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-info">
+              <h4>Behind the Scenes</h4>
+              <p>See how we curate our collection</p>
+            </div>
+          </div>
+          <div class="video-item">
+            <video controls poster="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=400&q=80">
+              <source src="" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-info">
+              <h4>Customer Stories</h4>
+              <p>Hear from our satisfied customers</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="just-arrived" class="container just-arrived-section">
+        <h2 class="section-title">JUST ARRIVED</h2>
+        <div class="just-arrived-grid">
+          <!-- Products will be dynamically inserted here -->
+        </div>
+      </section>
+
+      <section id="products" class="container">
+        <div class="section-heading">
+          <div>
+            <h2 id="productSectionTitle" class="section-title">Featured Products</h2>
+            <p class="section-subtitle">Browse by collection and discover the latest SNYTRFS drops.</p>
+          </div>
+          <button id="refreshBtn" class="btn btn-secondary" title="Refresh products">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+        <div id="other-products" class="product-grid">
+          <!-- Products will be dynamically inserted here -->
+        </div>
+      </section>
+
+      <section id="about" class="container about">
+        <h3>About our store</h3>
+        <p>We offer timeless pieces at unbeatable prices. Sandy's Thrifts is your destination for quality fashion, sustainably sourced and affordably priced.</p>
+      </section>
+
+      <section id="contact" class="container contact-section">
+        <h3>Contact Us</h3>
+        <p class="contact-copy">Reach out to our team and let us know how we can help. We reply quickly and are happy to work with you.</p>
+        <div class="contact-grid">
+          <form id="contact-form" class="contact-form">
+            <div class="form-row">
+              <label for="contact-name">Name</label>
+              <input id="contact-name" name="name" type="text" placeholder="Your name" required />
+            </div>
+            <div class="form-row">
+              <label for="contact-email">Email Address</label>
+              <input id="contact-email" name="email" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="form-row">
+              <label for="contact-subject">Subject</label>
+              <input id="contact-subject" name="subject" type="text" placeholder="Subject" required />
+            </div>
+            <div class="form-row">
+              <label for="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows="6" placeholder="Tell us what you need"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+            <div id="contact-result" class="form-result"></div>
+          </form>
+          <div class="office-panel">
+            <h4>The Office</h4>
+            <p><strong>Phone:</strong> <span id="contactPhone">555-0123</span></p>
+            <p><strong>Email:</strong> <span id="contactEmail">contact@sandysthrifts.com</span></p>
+            <p><strong>Address:</strong> <span id="contactAddress">123 Main Street, Thrift City, TC 12345</span></p>
+            <div class="social-icons contact-socials">
+              <a href="#" class="social-link"><i class="fab fa-instagram"></i> Instagram</a>
+              <a href="#" class="social-link"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+              <a href="#" class="social-link"><i class="fab fa-tiktok"></i> TikTok</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-content">
+        <div class="footer-column footer-info">
+          <h4>Information</h4>
+          <ul>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Refund Policy</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-column footer-account">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="/account">Dashboard</a></li>
+            <li><a href="/account">Account Details</a></li>
+            <li><a href="#">My Cart</a></li>
+            <li><a href="#">My Orders</a></li>
+            <li><a href="#">My Checkouts</a></li>
+            <li><a href="#">My Wishlists</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-region">
+        <select class="region-select">
+          <option>🇬🇧 £ GBP - United Kingdom</option>
+          <option>🇺🇸 $ USD - United States</option>
+          <option>🇮🇳 ₹ INR - India</option>
+        </select>
+      </div>
+      
+      <div class="footer-copyright">
+        <p>© 2026 SNYTRFS. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <!-- Welcome Modal -->
+    <div id="welcome-modal" class="modal hidden">
+      <div class="modal-content welcome-modal">
+        <button id="close-welcome" class="modal-close">×</button>
+        <div class="welcome-content">
+          <div class="welcome-header">
+            <h2>Welcome to Sandy's Thrifts! 👋</h2>
+            <p>Join our fashion community for exclusive deals and personalized recommendations</p>
+          </div>
+
+          <div class="welcome-features">
+            <div class="feature">
+              <i class="fas fa-heart"></i>
+              <span>Save favorites</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-shopping-bag"></i>
+              <span>Easy checkout</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-truck"></i>
+              <span>Fast delivery</span>
+            </div>
+          </div>
+
+          <div class="welcome-actions">
+            <a href="/register" class="btn btn-primary welcome-btn">
+              <i class="fas fa-user-plus"></i>
+              Create Account
+            </a>
+            <a href="/login" class="btn btn-secondary welcome-btn">
+              <i class="fas fa-sign-in-alt"></i>
+              Sign In
+            </a>
+          </div>
+
+          <div class="welcome-footer">
+            <button id="continue-guest" class="guest-btn">
+              Continue as Guest
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product detail modal -->
+    <div id="product-modal" class="modal hidden">
+      <div class="modal-card">
+        <button id="close-product" class="modal-close">×</button>
+        <div class="modal-body">
+          <img id="modal-image" src="" alt="product" />
+          <div class="modal-info">
+            <h3 id="modal-title"></h3>
+            <div id="modal-price" class="price"></div>
+            <p id="modal-desc"></p>
+            <div id="modal-variants"></div>
+            <div class="modal-actions">
+              <button id="modal-add" class="btn btn-primary">Add to cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart modal -->
+    <div id="cart-modal" class="modal hidden">
+      <div class="modal-content cart-card">
+        <button id="close-cart" class="modal-close">×</button>
+        <h2>Your Cart</h2>
+        <div id="cart-items"></div>
+        <div id="cart-total" class="cart-total"></div>
+
+        <h3>Checkout</h3>
+        <form id="checkout-form">
+          <input name="name" placeholder="Full name" required />
+          <input name="email" type="email" placeholder="Email" required />
+          <input name="phone" placeholder="Phone number" required />
+          <input name="address" placeholder="Shipping address" required />
+          <button type="submit" class="btn btn-primary">Pay with Mobile Money</button>
+        </form>
+        <div id="order-result"></div>
+      </div>
+    </div>
+
+    <script>
+      async function updateAuthLinks() {
+        try {
+          const res = await fetch('/api/session');
+          const { loggedIn } = await res.json();
+          const authLinks = document.getElementById('auth-links');
+          if (loggedIn) {
+            authLinks.innerHTML = '<a href="/account">Account</a> | <form method="POST" action="/logout" style="display:inline;"><button type="submit" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;">Logout</button></form>';
+          } else {
+            authLinks.innerHTML = '<a href="/login">Login</a> | <a href="/register">Register</a>';
+          }
+        } catch (error) {
+          console.error('Error checking session:', error);
+        }
+      }
+      updateAuthLinks();
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "name": "SNYTRFS White Stocks",
+    "category": "Stocks",
+    "price": 10.00,
+    "status": "HOT",
+    "image": "https://images.unsplash.com/photo-1583888749464-87a5757beacf?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": 2,
+    "name": "SNYTRFS 47 Hockey Jersey",
+    "category": "Jerseys",
+    "price": 50.00,
+    "status": "NEW",
+    "image": "https://images.unsplash.com/photo-1520975914422-7a6f1f8237d4?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": 3,
+    "name": "SNYTRFS Acid Wash Tee",
+    "category": "T-Shirts",
+    "price": 50.00,
+    "status": "BESTSELLER",
+    "image": "https://images.unsplash.com/photo-1520975914422-7a6f1f8237d4?auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    "id": 4,
+    "name": "SNYTRFS Blue Tracksuit",
+    "category": "Tracksuits",
+    "price": 120.00,
+    "status": "HOT",
+    "image": "https://images.unsplash.com/photo-1520975914422-7a6f1f8237d4?auto=format&fit=crop&w=800&q=80"
+  }
+]

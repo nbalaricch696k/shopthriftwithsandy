@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Wishlist - Sandy's Thrifts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .wishlist-container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    
+    .wishlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    
+    .wishlist-header h1 {
+      font-size: 2rem;
+      margin: 0;
+    }
+    
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+    
+    .back-btn:hover {
+      color: var(--accent);
+    }
+    
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    
+    .wishlist-item {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .wishlist-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .wishlist-item-image {
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    
+    .wishlist-item-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    
+    .wishlist-item:hover .wishlist-item-image img {
+      transform: scale(1.05);
+    }
+    
+    .wishlist-item-info {
+      padding: 1.5rem;
+    }
+    
+    .wishlist-item-name {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      color: var(--dark);
+    }
+    
+    .wishlist-item-name:hover {
+      color: var(--primary);
+    }
+    
+    .wishlist-item-price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    
+    .wishlist-item-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .wishlist-item-actions button {
+      flex: 1;
+      min-width: 100px;
+      padding: 0.75rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    
+    .add-to-cart-btn {
+      background: var(--primary);
+      color: var(--light);
+    }
+    
+    .add-to-cart-btn:hover {
+      background: #3848bb;
+      transform: translateY(-2px);
+    }
+    
+    .remove-btn {
+      background: #f0f0f0;
+      color: var(--dark);
+    }
+    
+    .remove-btn:hover {
+      background: #e0e0e0;
+    }
+    
+    .empty-wishlist {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--grey);
+    }
+    
+    .empty-wishlist i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    .empty-wishlist h3 {
+      font-size: 1.5rem;
+      margin: 1rem 0 0.5rem 0;
+    }
+    
+    .empty-wishlist p {
+      margin: 0.5rem 0;
+    }
+    
+    .continue-shopping {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: var(--light);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+    }
+    
+    .continue-shopping:hover {
+      background: #3848bb;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header sticky-header">
+    <div class="mobile-header">
+      <button id="hamburger-menu" class="hamburger-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="header-logo">
+        <h1 class="brand-name-mobile">SANDYS THRIFTS</h1>
+      </div>
+      <div class="header-icons">
+        <button id="user-btn" class="icon-btn">
+          <i class="fas fa-user"></i>
+        </button>
+        <button id="wishlist-btn" class="icon-btn">
+          <i class="fas fa-heart"></i>
+        </button>
+        <button id="cart-btn-mobile" class="icon-btn cart-icon">
+          <i class="fas fa-shopping-bag"></i>
+          <span id="cart-badge" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="side-drawer" class="side-drawer">
+      <div class="drawer-search">
+        <input id="searchInput" type="search" placeholder="Search products..." />
+        <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i></button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="/" class="nav-link">Home</a>
+        <div class="nav-dropdown">
+          <a href="/category/essentials" class="nav-link">Essentials</a>
+          <button class="dropdown-toggle"><i class="fas fa-chevron-down"></i></button>
+          <div class="dropdown-menu" id="category-dropdown"></div>
+        </div>
+        <a href="/category/shirts" class="nav-link">Shirts</a>
+        <a href="/category/pants" class="nav-link">Pants</a>
+        <a href="/category/dresses" class="nav-link">Dresses</a>
+        <a href="/#contact" class="nav-link">Contact Us</a>
+      </nav>
+      <div class="drawer-footer">
+        <div class="social-icons">
+          <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wishlist-container">
+    <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Store</a>
+    
+    <div class="wishlist-header">
+      <h1>My Wishlist</h1>
+    </div>
+
+    <div id="wishlist-content"></div>
+  </main>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-cart" class="modal-close">×</button>
+      <h3>Shopping Cart</h3>
+      <div id="cart-items"></div>
+      <div id="cart-total" class="cart-total">Total: $0.00</div>
+      <form id="checkout-form">
+        <input name="customerName" placeholder="Full Name" required />
+        <input name="customerEmail" type="email" placeholder="Email" required />
+        <input name="shippingAddress" placeholder="Shipping Address" required />
+        <input name="phone" placeholder="Phone Number" required />
+        <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+      </form>
+      <div id="order-result"></div>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="product-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-product" class="modal-close">×</button>
+      <img id="modal-image" src="" alt="" style="width: 100%; border-radius: 8px; margin-bottom: 1rem;" />
+      <h2 id="modal-title"></h2>
+      <p id="modal-price" style="font-size: 1.3rem; color: var(--accent); font-weight: 700; margin: 0.5rem 0;"></p>
+      <p id="modal-desc" style="color: var(--grey); line-height: 1.6; margin: 1rem 0;"></p>
+      <div id="modal-variants" style="margin: 1rem 0; font-size: 0.95rem;"></div>
+      <button id="modal-add" class="btn btn-primary">Add to Cart</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Wishlist page specific functionality
+    function renderWishlistPage() {
+      const container = document.getElementById('wishlist-content');
+      
+      if (WISHLIST.length === 0) {
+        container.innerHTML = `
+          <div class="empty-wishlist">
+            <i class="fas fa-heart"></i>
+            <h3>Your Wishlist is Empty</h3>
+            <p>Start adding items to your wishlist to see them here</p>
+            <a href="/" class="continue-shopping">Continue Shopping</a>
+          </div>
+        `;
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'wishlist-grid';
+
+      WISHLIST.forEach(productId => {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return;
+
+        const card = document.createElement('div');
+        card.className = 'wishlist-item';
+
+        const symbol = product.currency === 'GHS' ? '₵' : '$';
+        let priceHtml = `${symbol}${product.price.toFixed(2)}`;
+        if (product.discount && product.discount > 0) {
+          const discountedPrice = (product.price * (1 - product.discount / 100)).toFixed(2);
+          priceHtml = `${symbol}${discountedPrice}`;
+        }
+
+        card.innerHTML = `
+          <div class="wishlist-item-image">
+            <img src="${product.image}" alt="${product.name}" />
+          </div>
+          <div class="wishlist-item-info">
+            <h3 class="wishlist-item-name" data-id="${product.id}">${product.name}</h3>
+            <div class="wishlist-item-price">${priceHtml}</div>
+            <div class="wishlist-item-actions">
+              <button class="add-to-cart-btn" data-id="${product.id}">Add to Cart</button>
+              <button class="remove-btn" data-id="${product.id}">Remove</button>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+
+      // Add event listeners
+      container.querySelectorAll('.wishlist-item-name').forEach(el => {
+        el.addEventListener('click', () => {
+          openProductModal(el.dataset.id);
+        });
+      });
+
+      container.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const product = PRODUCTS.find(p => p.id === btn.dataset.id);
+          if (product) {
+            addToCart(product);
+            alert('Added to cart!');
+          }
+        });
+      });
+
+      container.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          WISHLIST = WISHLIST.filter(id => id !== btn.dataset.id);
+          localStorage.setItem('wishlist', JSON.stringify(WISHLIST));
+          renderWishlistPage();
+        });
+      });
+    }
+
+    // Load products then render wishlist
+    loadProducts().then(() => {
+      renderWishlistPage();
+      renderCartCount();
+      updateCartBadge();
+    });
+  </script>
+</body>
+</html>
